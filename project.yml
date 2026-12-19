@@ -1,0 +1,39 @@
+name: Manna
+options:
+  bundleIdPrefix: com.tongxing
+  deploymentTarget:
+    iOS: "15.0"
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    SWIFT_STRICT_CONCURRENCY: minimal
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "6.8.6"
+    CURRENT_PROJECT_VERSION: "686"
+    GENERATE_INFOPLIST_FILE: "NO"
+    INFOPLIST_FILE: Resources/Info.plist
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    ENABLE_BITCODE: "NO"
+
+targets:
+  Manna:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Sources
+      - path: Resources/Assets.xcassets
+      - path: WebAssets
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tongxing.manna.personal
+        PRODUCT_NAME: Manna
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
