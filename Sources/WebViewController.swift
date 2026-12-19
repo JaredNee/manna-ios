@@ -73,7 +73,7 @@ final class WebViewController: UIViewController {
 
         view.addSubview(wv)
         NSLayoutConstraint.activate([
-            wv.topAnchor.constraint(equalTo: view.topAnchor),
+            wv.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             wv.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             wv.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             wv.trailingAnchor.constraint(equalTo: view.trailingAnchor)
