@@ -1,0 +1,76 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+concurrency:
+  group: build-unsigned-ipa
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Manna v6.8.6 Unsigned IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare WebAssets
+        run: |
+          if [ -f "WebAssets.zip" ]; then
+            rm -rf WebAssets
+            mkdir -p WebAssets
+            unzip -q WebAssets.zip -d WebAssets
+          fi
+          test -f "WebAssets/personal.html" || { echo "Error: WebAssets/personal.html not found"; exit 1; }
+          ls -la WebAssets
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned iOS App
+        run: |
+          xcodebuild \
+            -project Manna.xcodeproj \
+            -scheme Manna \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_ENTITLEMENTS="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package Unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/Manna.app"
+          test -d "$APP_PATH" || { echo "Error: Manna.app not found"; exit 1; }
+          test -f "$APP_PATH/WebAssets/personal.html" || { echo "Error: WebAssets missing inside Manna.app"; exit 1; }
+          rm -rf build/ipa Manna_v6.8.6_unsigned.ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          rm -rf build/ipa/Payload/Manna.app/_CodeSignature
+          (cd build/ipa && zip -qr "../../Manna_v6.8.6_unsigned.ipa" Payload)
+          ls -lh Manna_v6.8.6_unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Manna_v6.8.6_unsigned_ipa
+          path: Manna_v6.8.6_unsigned.ipa
+          retention-days: 30
